@@ -19,10 +19,10 @@ from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
 # --------------------------------------------------------------------------------------------- mots de passe
 def hash_password(mdp: str, salt: bytes | None = None) -> str:
-    """Format « scrypt$15$8$1$<sel b64>$<hash b64> » (N=2^15, r=8, p=1, 32 octets)."""
+    """Format « scrypt$15$8$3$<sel b64>$<hash b64> » (N=2^15, r=8, p=3, 32 octets)."""
     salt = salt or os.urandom(16)
-    h = hashlib.scrypt(mdp.encode(), salt=salt, n=2 ** 15, r=8, p=1, maxmem=64 << 20, dklen=32)
-    return f'scrypt$15$8$1${base64.b64encode(salt).decode()}${base64.b64encode(h).decode()}'
+    h = hashlib.scrypt(mdp.encode(), salt=salt, n=2 ** 15, r=8, p=3, maxmem=64 << 20, dklen=32)
+    return f'scrypt$15$8$3${base64.b64encode(salt).decode()}${base64.b64encode(h).decode()}'
 
 
 def check_password(mdp: str, h: str | None) -> bool:

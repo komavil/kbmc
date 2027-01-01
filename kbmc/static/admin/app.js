@@ -44,7 +44,8 @@ const T = {
     ports_releve: 'Relevé interne des ports en écoute', ports_releve_p: 'Sockets en écoute relevées dans l\'appliance à l\'ouverture de la page, comparées aux ports ouverts ci-dessus (adresses de bouclage exclues). Lecture seule.',
     rafraichir_releve: 'Relever', releve_conforme: 'Conforme aux ports ouverts', releve_manquants: 'Attendus mais absents', releve_inattendus: 'En écoute hors des ports ouverts', processus: 'Processus', adresse_locale: 'Adresse locale',
     ports: 'Ports',
-    ports_ouverts: 'Ports ouverts actuellement par le pare-feu de l\'appliance',
+    ports_ouverts: 'Ports ouverts actuellement par le pare-feu de l\'appliance', ports_appliance: 'Adresse de l\'appliance', ports_bmcs: 'Adresses des BMC ({0})',
+    ports_sans_bmc: 'Aucune BMC déclarée : rien d\'autre n\'est ouvert.', ports_ssh: 'L\'accès SSH de l\'appliance, fermé d\'usine, se voit dans la page Système immuable.',
     ap_desc: 'Simulateur de BMC : fait passer des machines virtuelles pour des serveurs physiques, chacune avec sa BMC sur une IP dédiée.',
     fonctions: 'BMC simulées iDRAC, iLO, XCC et IMM2, chacune sur son adresse|Redfish, SSH, IPMI, console et média virtuel|Reliées aux VM de l\'inventaire de l\'hyperviseur',
     etape1: '1. Solution BMC', etape2: '2. VM de l\'inventaire', etape3: '3. IP dédiée et certificat',
@@ -122,7 +123,8 @@ const T = {
     ports_releve: 'Internal listing of listening ports', ports_releve_p: 'Listening sockets read inside the appliance when the page opens, compared with the open ports above (loopback addresses excluded). Read only.',
     rafraichir_releve: 'Read again', releve_conforme: 'Matches the open ports', releve_manquants: 'Expected but missing', releve_inattendus: 'Listening outside the open ports', processus: 'Process', adresse_locale: 'Local address',
     ports: 'Ports',
-    ports_ouverts: 'Ports currently opened by the appliance firewall',
+    ports_ouverts: 'Ports currently opened by the appliance firewall', ports_appliance: 'Appliance address', ports_bmcs: 'BMC addresses ({0})',
+    ports_sans_bmc: 'No BMC declared: nothing else is open.', ports_ssh: 'SSH access to the appliance, closed by default, is shown on the Immutable system page.',
     ap_desc: 'BMC simulator: makes virtual machines look like physical servers, each with its own BMC on a dedicated IP.',
     fonctions: 'Simulated iDRAC, iLO, XCC and IMM2 BMCs, each on its own address|Redfish, SSH, IPMI, console and virtual media|Linked to the VMs of the hypervisor inventory',
     etape1: '1. BMC solution', etape2: '2. Inventory VM', etape3: '3. Dedicated IP and certificate',
@@ -540,9 +542,11 @@ P.ports = async () => {
   const d = await appel('GET', '/api/ports');
   const tab = (cols, lignes) => `<div class="defile"><table class="ports"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
     <tbody>${lignes.map(l => `<tr>${l.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const ouverts = (ou, p) => `<p>${esc(ou)} ${['tcp', 'udp'].filter(x => p[x].length).map(x => `<span class="badge ok">${x.toUpperCase()} ${p[x].join(', ')}</span>`).join(' ')}</p>`;
   $('#page').innerHTML = `${entetePage(t('ports'))}
     <div id="vue-ports"></div>
-    <div class="carte mt20"><h2>${t('ports_ouverts')}</h2><span class="badge ok">TCP ${d.ecoutes.tcp.join(', ')}</span> <span class="badge ok">UDP ${d.ecoutes.udp.join(', ')}</span></div>
+    <div class="carte mt20"><h2>${t('ports_ouverts')}</h2>${ouverts(t('ports_appliance'), d.appliance)}
+      ${d.bmcs ? ouverts(t('ports_bmcs', d.bmcs.adresses.join(', ')), d.bmcs) : `<p>${t('ports_sans_bmc')}</p>`}<p>${t('ports_ssh')}</p></div>
     <div class="carte" id="releve"><h2>${t('ports_releve')} <button class="second" id="b-releve">${t('rafraichir_releve')}</button></h2><p>${t('ports_releve_p')}</p><div id="releve-corps"></div></div>`;
   window.PortsView.render($('#vue-ports'), window.PORTS_DATA, langue, themeEffectif() === 'sombre' ? 'dark' : 'light');
   const releve = async () => {

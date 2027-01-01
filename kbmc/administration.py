@@ -97,6 +97,9 @@ class Administration(Socle):
             'langue': self.appli.langue_defaut, 'installation': self.acces.besoin_enrolement(),
             'utilisateur': self.principal() or self.appli.admin_user,
             'methodes': {'local': True, 'oidc': bool(self.acces.oidc_cfg()['actif']), 'ad': bool(self.acces.ad_cfg()['actif'])}}
+        # fichiers et textes de plus de 1 Mio (ksocle.corps) ; une sauvegarde est bornée par sa route
+        self.envois.update({'/api/v1/appbackup/upload': None, **{x: 8 << 20 for x in (
+            '/api/v1/config/preview', '/api/config/apercu', '/api/v1/config/apply', '/api/config/appliquer')}})
         self.regles += [(('POST',), '/api/bmcs', 'reader'),          # le rôle exact est contrôlé par chaque route
                         (None, '/api/bmcs', 'reader'), (('DELETE',), '/api/medias', 'operator')]
         # assistant du premier démarrage : ces routes contrôlent elles-mêmes la session d'enrôlement

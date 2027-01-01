@@ -259,6 +259,22 @@ def test_telechargement_depot_suppression(app, adm2):
     assert not os.path.exists(os.path.join(app.dossier, 'appbackup', 'recus', 'x.kbak'))
 
 
+def test_fichiers_de_plus_de_1_mio(app, adm, tmp_path):
+    """ksocle refuse un corps de plus de 1 Mio, sauf sur les routes déclarées : sauvegarde envoyée, fichier de configuration."""
+    src = tmp_path / 'gros'
+    src.mkdir()
+    (src / 'a').write_bytes(os.urandom(3 << 20))
+    f = tmp_path / 'kbmc-h-20261226-020000-v0.0.1.kbak'
+    ab.creer(str(f), appli='kbmc', version=VERSION, hote='h', phrase=PHRASE, dossier=str(src))
+    r = adm.post('/api/v1/appbackup/upload', content=f.read_bytes(), headers={'X-Kbmc-Fichier': f.name})
+    assert r.status_code == 200 and r.json()['size'] > 3 << 20, r.text
+    texte = adm.post('/api/v1/config/export', json={}).text + '# commentaire\n' * 100_000
+    assert adm.post('/api/v1/config/preview', json={'texte': texte}).status_code == 200
+    r = adm.post('/api/v1/config/apply', json={'texte': texte, 'reauth_password': MDP})
+    assert r.status_code == 200, r.text
+    assert adm.post('/api/v1/access/tokens', json={'name': 'a' * (2 << 20)}).status_code == 413
+
+
 # ------------------------------------------------------------------------------------------------ réglages
 def test_reglages_secrets(app, adm2):
     adm, etat = adm2
@@ -308,7 +324,7 @@ class DossierDest(ab.Destination):
                 return [{'nom': n, 'taille': os.path.getsize(os.path.join(d, n))} for n in os.listdir(d)
                         if n.endswith('.kbak')]
 
-            def recuperer(self, nom, local):
+            def recuperer(self, nom, local, maxi):
                 open(local, 'wb').write(open(os.path.join(d, nom), 'rb').read())
 
             def supprimer(self, nom):

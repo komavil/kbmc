@@ -10,7 +10,7 @@ section ; l'export, l'aperçu des différences et l'application d'un fichier pas
 
 Secrets (TOTP de l'administrateur, mots de passe des hyperviseurs, mots de passe des comptes des BMC — en clair pour
 IPMI RAKP —, clés privées des certificats des BMC) : jamais en clair dans un fichier. Absents, ou chiffrés ensemble
-dans la section « secrets » : AES-256-GCM, clé dérivée de la phrase de passe par scrypt N=2^15 r=8 p=1, sel
+dans la section « secrets » : AES-256-GCM, clé dérivée de la phrase de passe par scrypt N=2^15 r=8 p=3 (p=1 encore lu), sel
 16 octets, nonce 12 octets, données associées « kbmc-config-file-1 ».
 
 Le schéma JSON publié (docs/kbmc-config.schema.json) est généré depuis ce module par tools/config-schema.py.
@@ -32,7 +32,7 @@ from . import personas
 FORMAT = 'kbmc-config'
 VERSION = 1
 AAD = b'kbmc-config-file-1'
-KDF = 'scrypt-n15-r8-p1'
+KDF = 'scrypt-n15-r8-p3'
 CIPHER = 'AES-256-GCM'
 
 HOSTNAME = r'^[a-z0-9][a-z0-9-]{0,62}$'
@@ -40,7 +40,7 @@ FQDN = r'^[a-z0-9]([a-z0-9-]{0,62})(\.[a-z0-9]([a-z0-9-]{0,62}))*$'
 IFNAME = r'^[a-z][a-z0-9.]{1,14}$'
 ADMIN = r'^[a-z][a-z0-9_-]{2,31}$'
 IDENT = r'^[a-z][a-z0-9-]{0,30}$'
-SCRYPT_HASH = r'^scrypt\$15\$8\$1\$[A-Za-z0-9+/]{22}==\$[A-Za-z0-9+/]{43}=$'
+SCRYPT_HASH = r'^scrypt\$15\$8\$[13]\$[A-Za-z0-9+/]{22}==\$[A-Za-z0-9+/]{43}=$'
 BMC_USER = r'^[A-Za-z0-9_.-]{1,39}$'                 # iLO : 39 ; iDRAC, XCC, IMM2 : 16 (règle par solution)
 THUMB = r'^([0-9A-F]{2}:){31}[0-9A-F]{2}$'
 SERVICE_TAG = r'^[0-9A-Z]{7,10}$'                     # Service Tag Dell (7), série HPE (10), Lenovo (7-8)
@@ -395,7 +395,7 @@ class Meta(M):
 
 # --------------------------------------------------------------------------------------------- secrets
 class EncryptedSecrets(M):
-    kdf: Literal['scrypt-n15-r8-p1'] = KDF
+    kdf: Literal['scrypt-n15-r8-p1', 'scrypt-n15-r8-p3'] = KDF
     cipher: Literal['AES-256-GCM'] = CIPHER
     salt: str = Field(pattern=B64, min_length=24, max_length=24)
     nonce: str = Field(pattern=B64, min_length=16, max_length=16)
@@ -585,8 +585,8 @@ def dump_yaml(cfg: KbmcConfig | dict) -> str:
 
 
 # --------------------------------------------------------------------------------------------- chiffrement
-def _key(passphrase: str, salt: bytes) -> bytes:
-    return hashlib.scrypt(passphrase.encode(), salt=salt, n=2 ** 15, r=8, p=1, maxmem=64 << 20, dklen=32)
+def _key(passphrase: str, salt: bytes, kdf: str = KDF) -> bytes:
+    return hashlib.scrypt(passphrase.encode(), salt=salt, n=2 ** 15, r=8, p=int(kdf[-1]), maxmem=64 << 20, dklen=32)
 
 
 def encrypt_secrets(sec: Secrets, passphrase: str, salt: bytes | None = None,
@@ -609,8 +609,8 @@ def decrypt_secrets(enc: EncryptedSecrets | None, passphrase: str | None) -> Sec
     if not passphrase:
         raise ConfigError('ce fichier contient des secrets chiffrés : phrase de passe requise')
     try:
-        raw = AESGCM(_key(passphrase, base64.b64decode(enc.salt))).decrypt(base64.b64decode(enc.nonce),
-                                                                          base64.b64decode(enc.ct), AAD)
+        raw = AESGCM(_key(passphrase, base64.b64decode(enc.salt), enc.kdf)).decrypt(base64.b64decode(enc.nonce),
+                                                                                   base64.b64decode(enc.ct), AAD)
     except Exception:  # noqa: BLE001 — InvalidTag ou base64 altéré
         raise ConfigError('phrase de passe incorrecte ou secrets altérés') from None
     try:

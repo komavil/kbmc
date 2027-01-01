@@ -27,6 +27,15 @@ def ports_ecoute(config, lien_admin: str = 'auto') -> tuple[set[int], set[int]]:
     return tcp, udp
 
 
+def ports_ouverts(config, lien_admin: str = 'auto') -> dict:
+    """Ce que le pare-feu laisse entrer : l'administration à l'adresse de l'appliance, les services à celles des BMC seulement (donc rien
+    sans BMC déclarée)."""
+    tcp, udp = ports_ecoute(config, lien_admin)
+    return {'appliance': {'tcp': [443 if lien_admin == 'auto' else int(lien_admin.rpartition(':')[2])], 'udp': []},
+            'bmcs': {'adresses': [b.network.address.split('/')[0] for b in config.bmcs], 'tcp': sorted(tcp), 'udp': sorted(udp)} if config.bmcs else None}
+
+
+DHCP = ('UDP', 68)                # client DHCP de l'appliance
 ADMIN = 8443                      # interface de l'appliance : le port 443 y est redirigé, sauf aux adresses des BMC
 SS = ['ss', '-H', '-tulpn']       # relevé interne : sockets TCP en écoute et UDP non connectées, sans résolution ;
 #                                   le processus n'est nommé que pour les sockets du compte du service (kbmc)
@@ -61,9 +70,10 @@ def comparer(releve: list[dict], config, lien_admin: str = 'auto') -> dict:
         tcp, udp = ports_ecoute(config, lien_admin)
         attendus |= {('TCP', p) for p in tcp} | {('UDP', p) for p in udp}
     vus = {(x['proto'], x['port']) for x in releve if not _bouclage(x['adresse'])}
+    vus.discard(DHCP)
     return {'attendus': [{'proto': a, 'port': p} for a, p in sorted(attendus)],
             'manquants': [{'proto': a, 'port': p} for a, p in sorted(attendus - vus)],
             'inattendus': [{'proto': a, 'port': p} for a, p in sorted(vus - attendus)]}
 
 
-__all__ = ['ports_ecoute', 'SS', 'lire_ss', 'comparer']
+__all__ = ['ports_ecoute', 'ports_ouverts', 'SS', 'lire_ss', 'comparer']

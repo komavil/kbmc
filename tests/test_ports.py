@@ -62,7 +62,8 @@ def test_interface_charge_le_composant_commun():
 def test_api_ports(adm):
     r = adm.get('/api/ports')
     assert r.status_code == 200, r.text
-    assert r.json() == {'ecoutes': {'tcp': [22, 443], 'udp': [623]}}
+    d = r.json()
+    assert d['appliance'] == {'tcp': [443], 'udp': []} and d['bmcs']['tcp'] == [22, 443] and d['bmcs']['udp'] == [623] and d['bmcs']['adresses']
     for f in ('ports-view.js', 'ports-data.js', 'ports.css'):
         assert adm.get(f'/static/{f}').status_code == 200, f
     assert adm.get('/api/ports/alias.svg').status_code == 404
@@ -91,8 +92,12 @@ def test_releve_ss_lu_et_compare_au_tableau(app):
     assert d['manquants'] == [{'proto': 'TCP', 'port': 22}]
     assert d['inattendus'] == [{'proto': 'TCP', 'port': 2222}, {'proto': 'TCP', 'port': 8080}]
     cfg.bmcs.clear()                                                # machine neuve : l'administration seule écoute
-    d = ports.comparer([x for x in lignes if x['port'] == 8443], cfg)
-    assert d['manquants'] == d['inattendus'] == []
+    dhcp = ports.lire_ss('udp UNCONN 0 0 192.0.2.20%ens192:68 0.0.0.0:*\n')
+    d = ports.comparer([x for x in lignes if x['port'] == 8443] + dhcp, cfg)
+    assert d['manquants'] == d['inattendus'] == []          # client DHCP : normal
+    # 22 et 623 ne sont jamais annoncés sans BMC : le pare-feu ne les ouvre qu'à leurs adresses
+    assert ports.ports_ouverts(cfg) == {'appliance': {'tcp': [443], 'udp': []}, 'bmcs': None}
+    assert ports.ports_ouverts(cfg, '0.0.0.0:9443')['appliance']['tcp'] == [9443]
 
 
 def test_releve_ss_reel_lisible():
@@ -122,3 +127,13 @@ def test_image_sans_llmnr_ni_mdns():
     """LLMNR (5355) et mDNS (5353) de systemd-resolved sont coupés dans l'image : ils écouteraient hors du tableau."""
     s = (RACINE / 'appliance' / 'build-appli.sh').read_text()
     assert 'LLMNR=no' in s and 'MulticastDNS=no' in s
+
+
+def test_service_lance_par_ksocle(tmp_path, monkeypatch):
+    """Arrêt sans attendre une page web ouverte (ksocle.serveur)."""
+    from kbmc import server
+    vu = []
+    monkeypatch.setenv('KBMC_DATA', str(tmp_path))
+    monkeypatch.setattr(server.serveur, 'lancer', lambda app, **k: vu.append((app, k['server_header'])))
+    server.lancer()
+    assert vu == [('kbmc.main:app', False)]

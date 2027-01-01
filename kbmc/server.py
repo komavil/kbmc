@@ -24,6 +24,7 @@ import time
 import uvicorn
 
 from . import bmcapp, configfile as cf, crypto, engine, ipmi, ports, restauration, sauvegarde, sshd, systeme, travaux
+from ksocle import serveur
 from ksocle.appliance.page import Moteur
 from ksocle.appliance.sante import relancee
 
@@ -324,4 +325,4 @@ def lancer():
         for f, t in ((fc, cert), (fk, cle)):
             with os.fdopen(os.open(f, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w') as h:
                 h.write(t)
-    uvicorn.run('kbmc.main:app', host=hote, port=int(port), ssl_certfile=fc, ssl_keyfile=fk, server_header=False, proxy_headers=False)
+    serveur.lancer('kbmc.main:app', host=hote, port=int(port), ssl_certfile=fc, ssl_keyfile=fk, server_header=False, proxy_headers=False)

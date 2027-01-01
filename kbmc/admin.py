@@ -640,8 +640,7 @@ def creer(app_kbmc, etat_service, socle=None) -> FastAPI:
         """Ports ouverts à l'instant par le pare-feu de l'appliance (le tableau et les schémas des flux sont statiques :
         /static/ports-data.js, généré depuis tools/docs/ports_data.py)."""
         session(request)
-        tcp, udp = ports.ports_ecoute(A.config, os.environ.get('KBMC_ADMIN_BIND', 'auto'))
-        return {'ecoutes': {'tcp': sorted(tcp), 'udp': sorted(udp)}}
+        return ports.ports_ouverts(A.config, os.environ.get('KBMC_ADMIN_BIND', 'auto'))
 
     @api.get('/api/ports/releve')
     async def ports_releve(request: Request):
