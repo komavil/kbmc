@@ -54,7 +54,7 @@ jobs:
             apt-get update -qq
             apt-get install -y -qq --no-install-recommends python3-pytest python3-httpx python3-fastapi python3-uvicorn \
               python3-websockets python3-pydantic python3-yaml python3-qrcode python3-cryptography python3-pyvmomi python3-asyncssh \
-              python3-pyghmi python3-jwt python3-ldap3 python3-zstandard nodejs git openssl iproute2 ipmitool smbclient \
+              python3-pyghmi python3-jwt python3-ldap3 python3-zstandard zstd nodejs git openssl iproute2 ipmitool smbclient \
               python3-httpx python3-fastapi python3-uvicorn python3-multipart iputils-ping kmod openssh-client sshpass libnfs14 nftables \
               rsyslog systemd gnupg gpgv >/dev/null
             useradd -m essais
