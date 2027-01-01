@@ -4,6 +4,7 @@ import json
 import time
 
 import pytest
+from anyio.from_thread import start_blocking_portal
 from fastapi.testclient import TestClient
 
 from conftest import journal
@@ -23,7 +24,11 @@ def deux(adm, monkeypatch):
     monkeypatch.setattr(cve, 'release_systeme', lambda *a: 'trixie')
     c = adm.socle.securite
     monkeypatch.setattr(c.client, 'telecharger', lambda *a, **k: pytest.fail('accès réseau sans accord'))
-    return c
+    # une seule boucle pour toutes les requêtes, comme le service : sinon le contrôle lancé en tâche de fond est annulé
+    # avec la boucle de la requête d'import
+    with start_blocking_portal() as adm.portal:
+        yield c
+    adm.portal = None
 
 
 def attendre(c):
@@ -56,7 +61,8 @@ def test_import_controle_et_image_de_chaque_faille(adm, deux):
 
 def test_alerte_une_seule_fois(adm, deux, app):
     """Une faille haute devient un problème des Alertes (e-mail), une seule fois."""
-    importer(adm, json.dumps(BASE).encode())
+    r = importer(adm, json.dumps(BASE).encode())
+    assert r.status_code == 200, r.text
     attendre(deux)
     for _ in range(2):
         app.socle.alertes.tour()
