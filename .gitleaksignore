@@ -38,4 +38,3 @@ docs/guide.md:curl-auth-user:249
 
 # faux positif : mot de passe factice « Nouveau-exemple-56 » de l'essai de restauration, aucun secret
 7947b401da23eaab3beb0176e45a7b22dcee9795:appliance/tests/test_kbmc_service.py:generic-api-key:134
-appliance/tests/test_kbmc_service.py:generic-api-key:134

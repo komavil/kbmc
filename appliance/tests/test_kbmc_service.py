@@ -23,6 +23,7 @@ A, S, out = main.service.app, main.service, []
 c = TestClient(main.app, headers={'X-Requested-With': 'kbmc'}, base_url='https://testserver')
 MDP, PHRASE = sys.argv[1:3]
 ARGS = json.loads(sys.argv[3])
+AUTRE = 'Nouveau-exemple-56'
 
 def bmc(i, ip):
     return cf.Bmc.model_validate({'id': i, 'solution': 'idrac9', 'model': 'PowerEdge R650', 'service_tag': 'ABC12' + i.upper(), 'vm': {'hypervisor': 'vc1', 'name': 'lab_' + i},
@@ -54,6 +55,8 @@ with c:
 @pytest.fixture
 def kbmc(machine):  # noqa: F811
     m = machine.m
+    sys.modules.pop('kbmc_socle.listes', None)   # garde le moteur et les chemins de l'essai précédent
+    m.FORMAT = m._format()
     faux = m._run                                 # openssl est le vrai, tout autre geste de root reste simulé
     m._run = lambda cmd, timeout=60, entree=None, brut=False: subprocess.run(cmd, input=entree, text=True, capture_output=True) \
         if cmd[0] == 'openssl' else faux(cmd, timeout, entree, brut)
@@ -131,13 +134,13 @@ def test_restauration_signee_et_scellee(kbmc):
     t.mkdir()
     f, = kbmc("ajouter('b1', '192.0.2.21/24')\nscelles.sceller()\n" + SAUVER, str(t))
     kbmc("ajouter('b2', '192.0.2.22/24')\nscelles.sceller()\nassert entrer() == 200\n"
-         "assert c.post('/api/v1/me/password', json={'current': MDP, 'password': 'Nouveau-exemple-56', 'confirmation': 'Nouveau-exemple-56'}).status_code == 200")
+         "assert c.post('/api/v1/me/password', json={'current': MDP, 'password': AUTRE, 'confirmation': AUTRE}).status_code == 200")
     n = kbmc.version().n
     r = kbmc("S.sauvegardes.restaurer(ARGS[0], PHRASE, 'chef')\nout.append([b.id for b in A.config.bmcs])\nout.append(entrer())", f)
     assert r == [['b1'], 200]
     v = kbmc.version()
     assert v.n == n + 1 and [b['id'] for b in module('moteur').FORMAT.valider(v.config)['bmcs']] == ['b1']
-    assert kbmc("out.append([[b.id for b in A.config.bmcs], entrer(), entrer('Nouveau-exemple-56')])") == [[['b1'], 200, 401]]
+    assert kbmc("out.append([[b.id for b in A.config.bmcs], entrer(), entrer(AUTRE)])") == [[['b1'], 200, 401]]
     assert kbmc.version().n == n + 1 and not kbmc.machine.alerte()
 
 
