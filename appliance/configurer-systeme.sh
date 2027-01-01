@@ -29,9 +29,6 @@ mkdir -p /etc/issue.d
 printf '\nInterface : https://\\4/\n\n' > /etc/issue.d/kbmc.issue
 # aucun exécutable setuid ajouté au socle
 chmod u-s,g-s /usr/lib/openssh/ssh-keysign
-# python3-setuptools (dépendance de pyghmi) : fichier exécuté au lancement de chaque Python, root compris ; inutile ici
-rm -f /usr/lib/python3/dist-packages/distutils-precedence.pth
-chmod u-s,g-s /usr/bin/ssh-agent
 # service du paquet ipmitool (journal des événements d'une BMC locale) : sans objet
 systemctl disable ipmievd.service 2>/dev/null || true
 systemctl mask ipmievd.service

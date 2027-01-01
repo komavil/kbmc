@@ -200,6 +200,10 @@ chroot "$R" env DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 dpkg --purge --for
   libnode115 node-acorn node-balanced-match node-brace-expansion node-cjs-module-lexer node-corepack node-minimatch node-undici \
   node-xtend python3-numpy python3-numpy-dev python3-redis python3-jwcrypto python3-deprecated python3-wrapt \
   liblapack3 libblas3 libgfortran5     # numpy seul ; libgfortran5 vient du même paquet source que des bibliothèques du socle
+# outils de construction Python tirés par python3-pyghmi (numéro de version du paquet) : rien ne les charge en service
+chroot "$R" env DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 dpkg --purge --force-depends python3-pbr python3-setuptools python3-pkg-resources
+# compte « nova » créé par le paquet novnc pour OpenStack : aucun fichier ni service de l'image ne lui appartient
+chroot "$R" userdel nova
 
 echo "== kbmc dans l'image"
 install -d -m 0755 "$R/usr/share/kbmc"

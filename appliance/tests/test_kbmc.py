@@ -210,3 +210,15 @@ def test_chemins_absents_en_arm64_facultatifs():
     """/lib64 n'existe pas sur Debian arm64 : exigé, systemd refuserait le service."""
     chemins = declaration().assouplir['ExecPaths'][0].split()
     assert '-/lib64' in chemins and '/lib64' not in chemins
+
+
+def test_rien_des_outils_de_construction_ni_du_compte_nova_dans_l_image():
+    """Paquets tirés par python3-pyghmi et novnc, refusés par le garde-fou de la couche ; fichiers du socle inchangés."""
+    b = (RACINE / 'appliance/build-appli.sh').read_text(encoding='utf-8')
+    assert 'python3-pbr python3-setuptools python3-pkg-resources\n' in b and 'userdel nova\n' in b
+    assert b.index('apt-get install -y --no-install-recommends $PAQUETS') < b.index('userdel nova')
+    assert 'ssh-agent' not in (RACINE / 'appliance/configurer-systeme.sh').read_text(encoding='utf-8')
+    r = subprocess.run([sys.executable, '-c', "import sys\nfor m in ('pbr', 'setuptools', 'pkg_resources'): sys.modules[m] = None\n"
+                        'from pyghmi.ipmi import bmc\nfrom pyghmi.ipmi.private import constants, serversession, session'],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
