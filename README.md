@@ -41,8 +41,8 @@ administrator.
 
 | | |
 |---|---|
-| ![iDRAC 9](docs/screenshots/idrac9-dashboard-light-en.png) | ![iLO 6](docs/screenshots/ilo6-information-dark-en.png) |
-| ![XCC2](docs/screenshots/xcc2-home-light-en.png) | ![New simulated server](docs/screenshots/admin-new-bmc-light-en.png) |
+| ![iDRAC 9](docs/screenshots/idrac9-dashboard-dark-en.png) | ![iLO 6](docs/screenshots/ilo6-information-dark-en.png) |
+| ![XCC2](docs/screenshots/xcc2-home-dark-en.png) | ![New simulated server](docs/screenshots/admin-new-bmc-dark-en.png) |
 
 ## Documentation
 

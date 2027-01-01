@@ -278,12 +278,12 @@ def documentation(nav):
         prendre('screenshots/admin-dashboard-dark-en.png', False)
         aller('ports')
         prendre('screenshots/admin-ports-dark-en.png', False)
-    if nav.n == 'en-clair':
+    if nav.n == 'en-sombre':
         p.route('**/api/hyperviseurs/*/inventaire', lambda r: r.fulfill(json={'vms': INVENTAIRE}))
         aller('nouvelle')
         p.locator('#main button', has_text='Next').first.click()
         p.wait_for_selector('#main table')
-        prendre('screenshots/admin-new-bmc-light-en.png', False)
+        prendre('screenshots/admin-new-bmc-dark-en.png', False)
 
 
 def restauration(nav):

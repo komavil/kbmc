@@ -33,7 +33,7 @@ STATIC = RACINE / 'kbmc' / 'static'
 # Textes affichés tels quels dans les deux langues : marques, sigles, unités, noms de protocoles et d'objets
 # Redfish / iDRAC qui gardent leur nom anglais dans une interface française.
 IDENTIQUES = {
-    'Simulateur kbmc', 'kbmc', 'Dell', 'HPE', 'Lenovo', 'iLO', 'XCC', 'IMM', 'IMM2', 'URI', 'UUID', 'HTML5', 'BMC', 'UID', 'LED', 'NMI', 'iDRAC', 'iDRAC 9', 'Integrated Remote Access Controller 9', 'Redfish', 'IPMI', 'SSH',
+    'kbmc', 'Dell', 'HPE', 'Lenovo', 'iLO', 'XCC', 'IMM', 'IMM2', 'URI', 'UUID', 'HTML5', 'BMC', 'UID', 'LED', 'NMI', 'iDRAC', 'iDRAC 9', 'Integrated Remote Access Controller 9', 'Redfish', 'IPMI', 'SSH',
     'Telnet', 'SNMP', 'HTTPS', 'PXE', 'BIOS', 'UEFI', 'CPU', 'MAC', 'IPv4', 'DNS', 'SOL', 'TOTP', 'PEM', 'Service Tag',
     'Ctrl-Alt-Del', 'F2', 'F10', 'F11', 'F12', 'Esc', 'ON', 'OFF', 'Mb/s', 'MHz', 'MT/s', 'GB', 'MB', 'KB', 'TB', 'B',
     'ID', 'Login', 'Socket', 'Port', 'Notes', 'Plug-in Type', 'Boot', 'Power', 'Message ID', 'Job', 'Type',
