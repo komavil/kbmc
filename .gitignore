@@ -1,0 +1,13 @@
+.local/
+__pycache__/
+*.pyc
+/build/
+/dist/*.ova
+/dist/SHA256SUMS
+/LAB.md
+/dist/immuable-*/
+# clés privées : jamais dans le dépôt
+*-signing-secret.asc
+*secret*.asc
+*.key
+secring.*

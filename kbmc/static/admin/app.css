@@ -1,0 +1,85 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* kbmc — écrans propres à kbmc (classe .kb posée par app.js), aux couleurs et formes de la charte commune
+   (charte/charte.css, socle/*.css) : variables de la charte seulement, clair et sombre suivent d'eux-mêmes. */
+.vt-sombre { display: block; }
+.vt-clair { display: none; }
+:root[data-theme="clair"] .vt-sombre { display: none; }
+:root[data-theme="clair"] .vt-clair { display: block; }
+/* bandeau de l'assistant : fond noir dans les deux thèmes */
+:root[data-theme="clair"] .setup-marque .vt-sombre { display: block; }
+:root[data-theme="clair"] .setup-marque .vt-clair { display: none; }
+.logo-marque { height: 26px; width: auto; }
+.marque-lg .logo-marque { height: 40px; }
+
+.kb h2 { font-size: 13.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .5px; color: var(--text); margin: 0 0 12px; }
+.kb h3 { font-size: 14px; font-weight: 600; margin: 16px 0 8px; }
+.kb p { margin: 8px 0; }
+.kb .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 16px; align-items: start; }
+.kb .grille > * { min-width: 0; margin: 0; }
+.kb .carte { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow-card); padding: 16px 18px; margin: 0 0 16px; overflow-x: auto; }
+.kb .carte > h2 { border-bottom: 1px solid var(--line-soft); padding-bottom: 10px; }
+.kb table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.kb th { text-align: left; font-size: 12.5px; font-weight: 500; color: var(--text); padding: 8px 10px; background: var(--surface-head); border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+.kb td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); color: var(--text); vertical-align: top; overflow-wrap: break-word; }
+.kb table.cv td { overflow-wrap: anywhere; }
+.kb table.cv th { width: 40%; background: none; color: var(--text-2); font-weight: 400; }
+.kb tr.cliquable { cursor: pointer; }
+.kb tr.cliquable:hover td { background: var(--hover); }
+.kb tr.choisie td { background: var(--sel); }
+.kb .defile, .defile { overflow-x: auto; margin-bottom: 12px; }
+
+.kb button:not([class^=btn]):not([class^=psv]), .kb .bouton { font: inherit; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; border-radius: var(--r); padding: 6px 14px;
+  min-height: 34px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--cyan); background: var(--cyan); color: var(--primary-text); cursor: pointer; }
+.kb button:not([class^=btn]):not([class^=psv]):hover:not(:disabled), .kb .bouton:hover { background: var(--cyan-hover); border-color: var(--cyan-hover); text-decoration: none; }
+.kb button.second:not(.btn), .kb .bouton.second { background: transparent; color: var(--cyan); }
+.kb button.second:not(.btn):hover:not(:disabled), .kb .bouton.second:hover { background: var(--cyan-bg); color: var(--cyan-hover); }
+.kb button.danger:not(.btn) { background: var(--danger-fill); border-color: var(--danger-fill); color: #fff; }
+.kb button.danger:not(.btn):hover:not(:disabled) { background: #e0341a; border-color: #e0341a; }
+.kb button:disabled { opacity: .45; cursor: not-allowed; }
+.kb td button:not(.btn) { white-space: nowrap; min-height: 28px; padding: 2px 10px; }
+.kb input:not([type="checkbox"]):not([type="radio"]), .kb select, .kb textarea { background: var(--input); color: var(--text); border: 1px solid var(--line); border-radius: 2px;
+  font: inherit; font-size: 13.5px; padding: 0 10px; min-height: 34px; min-width: 0; width: 100%; max-width: 460px; outline: none; }
+.kb input[type="file"] { padding: 6px 10px; }
+.kb textarea { padding: 8px 10px; resize: vertical; line-height: 1.45; max-width: none; }
+.kb select option { background: var(--bg); color: var(--text); }
+.kb input:focus, .kb select:focus, .kb textarea:focus { border-color: var(--cyan); }
+.kb label { display: block; font-size: 12.5px; color: var(--text-2); margin: 10px 0 5px; }
+.kb label.case, .kb label:has(> input[type="radio"]), .kb label:has(> input[type="checkbox"]) { display: flex; gap: 8px; align-items: center; color: var(--text); font-size: 13.5px; cursor: pointer; }
+.kb input[type="checkbox"], .kb input[type="radio"] { accent-color: var(--cyan); width: 15px; height: 15px; margin: 0; flex: none; }
+.kb table label.case { margin: 0; }
+.kb .ligne-champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 0 14px; align-items: end; }
+.kb .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.kb .aide { font-size: 12.5px; color: var(--text-3); margin: 8px 0; }
+.kb textarea.config { min-height: 260px; font-family: var(--mono); font-size: 12.5px; }
+.kb textarea.config.court { min-height: 90px; }
+.kb pre { background: var(--console); color: var(--console-text); border: 1px solid var(--line-soft); border-radius: 2px; padding: 12px; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.45; }
+.kb summary { cursor: pointer; color: var(--link); margin: 8px 0; }
+.kb .mono { font-family: var(--mono); font-size: 12.5px; word-break: break-all; }
+.kb .sv-fichier { min-width: 200px; }
+.kb .sous { color: var(--text-3); }
+
+.kb .etat-ok, .diff-ap { color: var(--ok); } .kb .etat-warn { color: var(--warn); } .kb .etat-ko, .diff-av { color: var(--danger); }
+.kb .pastille { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.kb .pastille.ok { background: var(--ok); } .kb .pastille.off { background: var(--text-3); }
+.kb .badge { display: inline-block; font-size: 12px; line-height: 20px; padding: 0 9px; border-radius: 12px; border: 1px solid var(--line); color: var(--text-2); }
+.kb .badge.ok { color: var(--ok); border-color: var(--ok-border); background: var(--ok-bg); }
+.kb .badge.warn { color: var(--warn); border-color: var(--warn-border); background: var(--warn-bg); }
+.kb .badge.ko { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
+.kb .message { padding: 10px 14px; border-radius: 2px; margin: 0 0 14px; font-size: 13.5px; background: var(--info-bg); border: 1px solid var(--info-border); color: var(--text); }
+.kb .message.erreur { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+.kb .message.ok { background: var(--ok-bg); border-color: var(--ok-border); }
+.kb .attente { color: var(--text-3); font-style: italic; }
+
+.kb .cartes-bmc { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 16px; }
+.kb .cartes-bmc .carte { margin: 0; }
+.kb .etapes { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.kb .etapes span { padding: 5px 12px; border: 1px solid var(--line); border-radius: 14px; font-size: 13px; color: var(--text-2); }
+.kb .etapes span.actif { border-color: var(--cyan); color: var(--text-strong); background: var(--cyan-bg); }
+.kb .schema { margin: 10px 0 18px; overflow-x: auto; }
+.kb .schema img { max-width: 100%; height: auto; background: var(--surface); }
+.kb table.ports { min-width: 700px; }
+.kb .mt18, .mt18 { margin-top: 18px; } .kb .mt20, .mt20 { margin-top: 20px; }
+.kb .mw0 { min-width: 0; }
+
+dialog.kb { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--text); padding: 20px; width: min(560px, 94vw); box-shadow: var(--shadow); }
+dialog.kb::backdrop { background: rgba(0, 0, 0, .55); }

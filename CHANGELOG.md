@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.0.1-alpha
+
+First public version.
+
+- Virtual machines that answer like Dell, HPE and Lenovo servers
+- Web interface, Redfish, IPMI and SSH for each simulated server
+- Power, boot order, virtual media and console act on the real virtual machine
+- Simulated faults, sensors and logs
+- Active Directory, Keycloak, Entra ID, two-factor authentication
+- Encrypted application backup
+- Signed, read-only system with automatic return to the previous version
+
+Alpha version: try it first and keep backups.

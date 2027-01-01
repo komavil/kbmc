@@ -1,0 +1,8 @@
+{
+ "media": {"fr": "transfert d'un média virtuel en cours", "en": "virtual media transfer in progress", "duree": 21600},
+ "montage": {"fr": "média virtuel monté depuis moins de 4 heures", "en": "virtual media mounted less than 4 hours ago", "duree": 14400},
+ "demarrage": {"fr": "démarrage unique d'une VM en cours", "en": "one-time boot of a VM in progress", "duree": 1800},
+ "console": {"fr": "console ouverte sur une BMC simulée", "en": "console open on a simulated BMC", "duree": 14400},
+ "usage": {"fr": "BMC simulée en cours d'utilisation", "en": "simulated BMC in use", "duree": 3600},
+ "sauvegarde": {"fr": "sauvegarde ou restauration en cours", "en": "backup or restore in progress", "duree": 21600}
+}

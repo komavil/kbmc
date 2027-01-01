@@ -1,0 +1,4 @@
+#!/bin/sh
+# kbmc-ctl : console de l'appliance kbmc (root) : moteur commun ksocle.appliance, déclaration kbmc_socle. -P : pas le dossier
+# courant ; -B : rien d'écrit à côté du code ; -s : pas le site Python de l'utilisateur ; PYTHONPATH limité à la déclaration et à ksocle, jamais au code de l'appli.
+PYTHONPATH=/usr/lib/kbmc-socle:/usr/lib/kbmc/kbmc/_vendor exec /usr/bin/python3 -B -P -s -m ksocle.appliance kbmc_socle "$@"

@@ -1,0 +1,41 @@
+# --- gitleaks 8.30.1, passe du 2026-12-28 (historique complet + arbre de travail)
+# faux positif : exemples de documentation « curl -u root:<mot de passe factice> » vers une IP de documentation RFC 5737, aucun secret
+# Historique (commit:fichier:règle:ligne) :
+38b0f4a755e3c360c21229652234f0ffb78299cc:docs/guide.md:curl-auth-user:102
+38b0f4a755e3c360c21229652234f0ffb78299cc:docs/guide.md:curl-auth-user:103
+38b0f4a755e3c360c21229652234f0ffb78299cc:docs/guide.md:curl-auth-user:106
+38b0f4a755e3c360c21229652234f0ffb78299cc:docs/guide.md:curl-auth-user:109
+# Arbre de travail (fichier:règle:ligne), sous les deux formes : « gitleaks dir . » depuis l'appli et « gitleaks dir kbmc » depuis projets/ :
+docs/guide.md:curl-auth-user:252
+docs/guide.md:curl-auth-user:253
+docs/guide.md:curl-auth-user:256
+docs/guide.md:curl-auth-user:259
+kbmc/docs/guide.md:curl-auth-user:252
+kbmc/docs/guide.md:curl-auth-user:253
+kbmc/docs/guide.md:curl-auth-user:256
+kbmc/docs/guide.md:curl-auth-user:259
+
+# faux positif : clé privée factice (contenu « ZZZZ » / « YYYY ») du test du socle commun recopié dans l'appli, qui vérifie que
+# les différences de configuration masquent les secrets ; aucun secret (même entrée que socle-immuable/.gitleaksignore)
+f8a6f0d697cdf44117c788f649356495cc2df7bf:appliance/socle-immuable/tests/test_config_arret_demarrage.py:private-key:300
+appliance/socle-immuable/tests/test_config_arret_demarrage.py:private-key:300
+
+# faux positif : mots de passe factices des tests (« nouveau-exemple-56 », « motdepasse-long-1 »… ; variable de test), aucun secret
+d7f420fbf002e0b8709de63642d08b772ef6cda5:tests/test_deux_images.py:generic-api-key:237
+d7f420fbf002e0b8709de63642d08b772ef6cda5:tests/test_acces.py:generic-api-key:181
+d7f420fbf002e0b8709de63642d08b772ef6cda5:tests/test_acces_scelles.py:generic-api-key:300
+d7f420fbf002e0b8709de63642d08b772ef6cda5:tests/test_acces_scelles.py:generic-api-key:423
+tests/test_deux_images.py:generic-api-key:237
+tests/test_acces.py:generic-api-key:181
+tests/test_acces_scelles.py:generic-api-key:299
+tests/test_acces_scelles.py:generic-api-key:427
+
+# faux positif : exemples « curl » du guide avec le mot de passe factice MOTDEPASSE, vers une IP de documentation RFC 5737, aucun secret
+docs/guide.md:curl-auth-user:243
+docs/guide.md:curl-auth-user:246
+docs/guide.md:curl-auth-user:242
+docs/guide.md:curl-auth-user:249
+
+# faux positif : mot de passe factice « Nouveau-exemple-56 » de l'essai de restauration, aucun secret
+7947b401da23eaab3beb0176e45a7b22dcee9795:appliance/tests/test_kbmc_service.py:generic-api-key:134
+appliance/tests/test_kbmc_service.py:generic-api-key:134
