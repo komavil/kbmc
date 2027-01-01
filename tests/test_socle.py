@@ -278,24 +278,21 @@ def test_paquet_support(adm):
 
 
 
-def test_alertes_de_la_machine_dans_les_problemes(app, adm):
-    """Alertes gardées par root : reprises dans la page Alertes et le paquet de support ; moteur muet, rien d'inventé."""
+def test_alertes_de_la_machine_dans_les_problemes(app, adm, monkeypatch):
+    """Alertes gardées par root : reprises une seule fois dans la page Alertes et le paquet de support ; moteur muet deux fois : signalé."""
     from fastapi import HTTPException
+    from ksocle.appliance.page import Moteur
+    alerte = {'disque': {'niveau': 'danger', 'titre': 'Disque', 'titre_en': 'Disk', 'message': 'plein', 'message_en': 'full', 'ts': 5}}
+    monkeypatch.setattr(Moteur, 'actif', lambda self: True)
+    monkeypatch.setattr(Moteur, 'appeler', lambda self, action, **k: alerte)
+    al = app.socle.alertes
+    al.tour()
+    p = [x for x in al.problemes() if x['code'].startswith('immuable')]
+    assert [(x['titre_fr'], x['titre_en'], x['niveau']) for x in p] == [('Disque : plein', 'Disk: full', 'crit')]
 
-    class Moteur:
-        panne = False
-
-        def actif(self):
-            return True
-
-        def appeler(self, action):
-            if self.panne:
-                raise HTTPException(503, 'injoignable')
-            return {'disque': {'niveau': 'danger', 'titre': 'Disque', 'titre_en': 'Disk', 'message': 'plein', 'message_en': 'full', 'ts': 5}}
-    m = app.socle.etat_service.moteur = Moteur()
-    app.socle.alertes.tour()
-    p = app.socle.alertes.problemes()
-    assert [(x['titre_fr'], x['titre_en'], x['niveau']) for x in p] == [('Disque : plein', 'Disk: full', 'error')]
-    m.panne = True
-    app.socle.alertes.tour()
-    assert app.socle.alertes.problemes() == []
+    def muet(self, action, **k):
+        raise HTTPException(503, 'injoignable')
+    monkeypatch.setattr(Moteur, 'appeler', muet)
+    al.tour()
+    al.tour()
+    assert sorted(x['code'] for x in al.problemes() if x['code'].startswith('immuable')) == ['immuable', 'immuable.moteur']

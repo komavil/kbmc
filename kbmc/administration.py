@@ -20,8 +20,6 @@ from ksocle.admin import Appli, Socle, reprise
 from ksocle.admin.stockage import SCHEMA
 from ksocle.assistant import Assistant
 
-from fastapi import HTTPException
-
 from . import VERSION, configfile as cf, scelles, store, systeme
 
 log = logging.getLogger('kbmc.administration')
@@ -79,7 +77,6 @@ def appli(dossier: str, A) -> Appli:
 
 
 TITRES = {'service': ('{objet} : {message}', '{objet}: {message_en}'),
-          'socle': ('{titre} : {message}', '{titre_en}: {message_en}'),
           'medias': ('Disque des médias plein à plus de 90 %', 'Media disk more than 90% full')}
 
 
@@ -108,9 +105,9 @@ class Administration(Socle):
         # routes de kbmc qu'un jeton d'API appelait déjà ; celles qui sortent ou changent un secret demandent une preuve
         # d'identité (`reauth`), qu'un jeton ne peut pas donner
         self.jetons_permis += [(None, '/api/v1/appbackup', False), (None, '/api/v1/config', False)]
-        # gestes réservés à une personne : certificat de l'administration, système immuable, copies de sauvegarde effacées
+        # gestes réservés à une personne : système immuable, copies de sauvegarde effacées
         ecriture = ('POST', 'PUT', 'PATCH', 'DELETE')
-        self.humains += [(ecriture, '/api/v1/certificat', False), (ecriture, '/api/v1/immuable', False),
+        self.humains += [(ecriture, '/api/v1/immuable', False),
                          (('DELETE',), '/api/v1/appbackup/files', False)]
 
         def sauvegarde_reglee() -> bool:
@@ -286,18 +283,8 @@ class Administration(Socle):
         return e
 
     # ------------------------------------------------------------------------------------------ branchements
-    def alertes_systeme(self) -> dict:
-        """Alertes du système immuable, gardées par root ; {} hors appliance ou si le moteur ne répond pas."""
-        m = getattr(self.etat_service, 'moteur', None)
-        if m is None or not m.actif():
-            return {}
-        try:
-            return m.appeler('alertes') or {}
-        except HTTPException:
-            return {}
-
     def problemes(self) -> list[dict]:
-        """Alertes du système immuable, erreurs du service des 24 dernières heures (dernière par objet et message), disque des médias
+        """Erreurs du service des 24 dernières heures (dernière par objet et message), disque des médias
         presque plein."""
         from .messages import traduire
         t, vus = time.time(), {}
@@ -307,11 +294,6 @@ class Administration(Socle):
         out = [{'cle': 'service-' + hashlib.sha256(f'{o}\0{m}'.encode()).hexdigest()[:16], 'niveau': 'error', 'code': 'service',
                 'params': {'objet': o, 'message': m[:500], 'message_en': traduire(m, 'en')[:500], 'ts': e['ts']}}
                for (o, m), e in vus.items()]
-        for code, a in self.alertes_systeme().items():
-            m, titre = str(a.get('message') or '')[:500], str(a.get('titre') or code)
-            out.append({'cle': f'socle-{code}-{a.get("ts")}', 'niveau': 'error' if a.get('niveau') == 'danger' else 'warn', 'code': 'socle',
-                        'params': {'titre': titre, 'titre_en': str(a.get('titre_en') or titre), 'message': m,
-                                   'message_en': str(a.get('message_en') or m)[:500]}})
         d = self.A.cache.occupation() or {}
         if d.get('total') and d.get('libre') is not None and (d['total'] - d['libre']) / d['total'] > 0.9:
             out.append({'cle': 'medias', 'niveau': 'warn', 'code': 'medias', 'params': {}})
@@ -329,7 +311,7 @@ class Administration(Socle):
         cfg, _ = self.A.copie()
         return {'machine.json': json.dumps(systeme.machine(), ensure_ascii=False, indent=1),
                 'config-sans-secrets.yaml': cf.dump_yaml(cf.sans_empreintes(cfg)),
-                'alertes.json': json.dumps(self.alertes_systeme(), ensure_ascii=False, indent=1),
+                'alertes.json': json.dumps(self.alertes.problemes(), ensure_ascii=False, indent=1),
                 'erreurs.json': json.dumps(getattr(self.etat_service, 'erreurs', []), ensure_ascii=False, indent=1),
                 'requetes-non-implementees.json': json.dumps(store.q(
                     'SELECT bmc, proto, methode, chemin, outil, COUNT(*) AS n FROM requetes WHERE implemente=0 '

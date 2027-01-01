@@ -1,16 +1,15 @@
-"""Réglages propres à kbmc, certificat HTTPS de l'administration, export simple et révisions de la configuration, ajoutés à l'API de
-admin.py. Accès, assistant, alertes, journaux et sécurité : ksocle.admin ; nom, réseau, heure, alimentation et mises à jour de la machine :
-page Système immuable (ksocle.appliance.page)."""
+"""Réglages propres à kbmc, export simple et révisions de la configuration, ajoutés à l'API de
+admin.py. Accès, assistant, alertes, journaux et sécurité : ksocle.admin ; nom, réseau, heure, alimentation, certificat HTTPS et mises à
+jour de la machine : page Système immuable (ksocle.appliance.page)."""
 from __future__ import annotations
 
-import asyncio
 import json
 import time
 
 from fastapi import Request
 from fastapi.responses import Response
 
-from . import VERSION, configfile as cf, crypto, sauvegarde, store, systeme
+from . import VERSION, configfile as cf, store, systeme
 
 
 def ajouter(api, A, etat_service, h):
@@ -30,37 +29,6 @@ def ajouter(api, A, etat_service, h):
         cfg.options = cf.Options.model_validate({**cfg.options.model_dump(), **d})
         h.enregistrer(cfg, sec, s, 'settings.set', cfg.options.model_dump(mode='json'))
         return {'ok': True}
-
-    # ================================================================ certificat HTTPS de l'administration (écrit par root)
-    def moteur():
-        m = getattr(etat_service, 'moteur', None)
-        if m is None or not m.actif():
-            raise Refus(404, 'appliance seulement')
-        return m
-
-    @api.get('/api/v1/certificat')
-    async def certificat_lire(request: Request):
-        h.session(request)
-        pem = sauvegarde.certificat_admin(A.dossier)
-        return {'actif': False} if pem is None else {'actif': True, **crypto.infos_certificat(pem[0])}
-
-    @api.put('/api/v1/certificat')
-    async def certificat_importer(request: Request):
-        s = h.session(request, 'admin')
-        d = await h.corps(request)
-        m = moteur()
-        cert, cle = str(d.get('cert', '')), str(d.get('key', ''))
-        if '-----BEGIN CERTIFICATE-----' not in cert or 'PRIVATE KEY-----' not in cle or len(cert + cle) > 200000:
-            raise Refus(400, 'certificat et clé PEM attendus')
-        try:
-            crypto.verifier_paire(cert, cle)
-            info = crypto.infos_certificat(cert)
-        except ValueError as e:
-            raise Refus(400, f'certificat : {e}') from None
-        h.reauth(s, d)                  # certificat d'un autre : il pourrait lire le mot de passe d'un administrateur
-        r = await asyncio.to_thread(m.appeler, 'certificat_reprendre', certificat=cert, cle=cle)
-        store.audit(s['utilisateur'], 'system.tls_import', info['sujet'], {'empreinte': info['empreinte_sha256']})
-        return {'ok': True, 'certificat': info, 'relance': bool(r.get('change'))}
 
     # ================================================================ Configuration : export simple et révisions
     @api.get('/api/v1/config/export')

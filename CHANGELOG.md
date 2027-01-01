@@ -10,6 +10,7 @@ First public version.
 - Simulated faults, sensors and logs
 - Active Directory, Keycloak, Entra ID, two-factor authentication
 - Encrypted application backup
+- HTTPS certificate: import your own
 - Signed, read-only system with automatic return to the previous version
 
 Alpha version: try it first and keep backups.

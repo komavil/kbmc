@@ -54,8 +54,6 @@ const T = {
     inchange: 'inchangé (laisser vide)',
     nom: 'Nom',
     reglages_aide: 'Réglages propres à kbmc.', opt_ni: 'Journal des requêtes non implémentées', opt_jours: 'Durée de conservation du journal des requêtes (jours)',
-    cert_https: 'Certificat HTTPS', sujet: 'Sujet', emetteur: 'Émetteur', validite: 'Validité', importer_cert: 'Importer', certificat_pem: 'Certificat (PEM)',
-    cert_aide: 'Le service redémarre avec le nouveau certificat : recharger la page.',
     revisions: 'Révisions', auteur: 'Auteur', telecharger: 'Télécharger',
     // sauvegarde de l'application (.kbak)
     appbackup: 'Sauvegarde de l\'application',
@@ -133,8 +131,6 @@ const T = {
     inchange: 'unchanged (leave empty)',
     nom: 'Name',
     reglages_aide: 'kbmc settings.', opt_ni: 'Log of unimplemented requests', opt_jours: 'Request log retention (days)',
-    cert_https: 'HTTPS certificate', sujet: 'Subject', emetteur: 'Issuer', validite: 'Validity', importer_cert: 'Import', certificat_pem: 'Certificate (PEM)',
-    cert_aide: 'The service restarts with the new certificate: reload the page.',
     revisions: 'Revisions', auteur: 'Author', telecharger: 'Download',
     // application backup (.kbak)
     appbackup: 'Application backup',
@@ -524,17 +520,11 @@ P.appbackup = async () => {
 };
 
 // ------------------------------------------------------------------ Réglages (propres à kbmc)
-// Certificat HTTPS de l'administration : lu ici, contrôlé et écrit par root (appliance seulement).
-const carteCertificat = c => `<div class="carte"><h2>${t('cert_https')}</h2><table class="cv"><tr><th>${t('sujet')}</th><td>${esc(c.sujet)}</td></tr><tr><th>${t('emetteur')}</th><td>${esc(c.emetteur)}</td></tr>
-  <tr><th>${t('validite')}</th><td>${esc(c.debut.slice(0, 10))} → ${esc(c.fin.slice(0, 10))}</td></tr><tr><th>SAN</th><td>${esc(c.san.join(', '))}</td></tr><tr><th>SHA-256</th><td class="mono">${esc(c.empreinte_sha256)}</td></tr></table>
-  <label for="c-c">${t('certificat_pem')}</label><textarea id="c-c" class="config court"></textarea><label for="c-k">${t('cle_privee')}</label><textarea id="c-k" class="config court"></textarea>
-  <p class="aide">${t('cert_aide')}</p><div class="actions"><button id="b-ci">${t('importer_cert')}</button></div></div>`;
 P.settings = async () => {
-  const [r, c] = await Promise.all([appel('GET', '/api/v1/settings'), appel('GET', '/api/v1/certificat')]);
+  const r = await appel('GET', '/api/v1/settings');
   $('#page').innerHTML = `${entetePage(t('settings'))}<div class="carte"><p class="aide">${t('reglages_aide')}</p>
     ${caseCoche('s-ni', t('opt_ni'), r.unimplemented_log)}${champ('s-j', t('opt_jours'), r.request_log_days, 'number', { min: 1, max: 365 })}
-    <div class="actions"><button id="b-s">${t('enregistrer')}</button></div></div>${c.actif ? carteCertificat(c) : ''}`;
-  if (c.actif) $('#b-ci').onclick = () => essaiReauth(x => appel('PUT', '/api/v1/certificat', { ...x, cert: $('#c-c').value, key: $('#c-k').value }), t('cert_aide'));
+    <div class="actions"><button id="b-s">${t('enregistrer')}</button></div></div>`;
   $('#b-s').onclick = () => essai(() => appel('PUT', '/api/v1/settings', { unimplemented_log: $('#s-ni').checked, request_log_days: Number(lu('s-j')) }), t('fait'));
 };
 

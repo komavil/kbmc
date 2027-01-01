@@ -159,35 +159,21 @@ def test_restauration_impossible_a_garder_annulee(kbmc, panne):
 
 
 def test_certificat_importe_par_root(kbmc):
-    m, geste = kbmc.machine.m, '''
+    m = kbmc.machine.m
+    m.confirmation_definir('mot-de-passe-de-l-appliance', 'essai')
+    m.socle().VERIFICATEUR = m.verificateur          # comme l'agent root au démarrage
+    sans, autre, bon, cert, cle = kbmc('''
 assert entrer() == 200
 cert, cle = crypto.certificat_autosigne('kbmc.exemple.lan', '192.0.2.10')
 autre = crypto.certificat_autosigne('kbmc.exemple.lan', '192.0.2.10')[1]
-p = lambda k, **d: c.put('/api/v1/certificat', json={'cert': cert, 'key': k, **d})
-out += [p(cle).status_code, p(autre, reauth_password=MDP).status_code]
-r = p(cle, reauth_password=MDP)
-out += [r.status_code, cert, cle]
-'''
-    sans, autre, bon, cert, cle = kbmc(geste)
-    assert (sans, autre, bon) == (401, 400, 200)
+n = S.moteur.appeler('config_courante')['config']['identite']['hostname']
+p = lambda k, mdp: c.post('/api/v1/immuable/certificat', json={'certificat': cert, 'cle': k, 'machine': n, 'secret': mdp})
+out += [p(cle, 'faux').status_code, p(autre, ARGS[0]).status_code, p(cle, ARGS[0]).status_code, cert, cle]
+''', 'mot-de-passe-de-l-appliance')
+    assert (sans, autre, bon) == (409, 409, 200)
     tls = Path(m.TLS)
     assert (tls / 'cert.pem').read_text() == cert and (tls / 'key.pem').read_text() == cle
     assert (tls / 'key.pem').stat().st_mode & 0o777 == 0o640
-
-
-def test_certificat_cle_differente_refusee_par_root(kbmc):
-    li = module_listes()
-    from kbmc import crypto
-    a, b = (crypto.certificat_autosigne('a.exemple.lan', '192.0.2.10') for _ in range(2))
-    with pytest.raises(kbmc.machine.m.Refus):
-        li.op('certificat_reprendre', {'certificat': a[0], 'cle': b[1]}, None)
-    with pytest.raises(ValueError):
-        li.op('certificat_reprendre', {'certificat': a[0], 'cle': 3}, None)
-
-
-def module_listes():
-    import importlib
-    return importlib.import_module('kbmc_socle.listes')
 
 
 def test_syslog_de_l_interface_garde_par_la_machine(kbmc):

@@ -21,6 +21,7 @@
 #         kbmc-<v>.ova                    VM EFI : disque système 8 Gio + disque de données 64 Gio (à la demande)
 #         kbmc-<v>-amd64.iso              installation EFI (serveur physique, Proxmox VE, Hyper-V, KVM, XCP-ng)
 #         kbmc-<v>-usb-amd64.img.xz       appliance complète sur clé USB
+#         kbmc-<v>-usb-arm64.img.xz       socle arm64 : ce seul livrable (Raspberry Pi), avec --formats usb
 #         SHA256SUMS(.gpg)
 # Entre les deux : paire (socle, appli) ajoutée à dist/appli-<v>/kbmc.paires par
 # appliance/socle-immuable/outils/paires.py, puis signée ; refus des livrables sans elle.
@@ -240,7 +241,6 @@ for l in User=kbmc NoNewPrivileges=yes ProtectSystem=strict "NoExecPaths=/ -/usr
          Requires=nftables.service; do
   grep -qx "$l" "$R/etc/systemd/system/kbmc.service" || { echo "kbmc.service : $l absent" >&2; exit 1; }
 done
-[ "$(chroot "$R" id -u kbmc):$(chroot "$R" id -g kbmc)" = "950:950" ] || { echo "compte kbmc : 950 attendu" >&2; exit 1; }
 # aucun exécutable setuid ajouté au socle ; aucun module noyau
 SUID="$(find "$C/haut" -xdev -type f -perm /6000 2>/dev/null || true)"
 [ -z "$SUID" ] || { echo "exécutable setuid ajouté : $SUID" >&2; exit 1; }

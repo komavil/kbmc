@@ -26,7 +26,6 @@ SECRET = re.compile(r'pass(word|phrase)|secret|token|totp|hash|private|(^|_)key'
 MAXI = {'bmcs': 256, 'hypervisors': 32}
 CHAMPS = (*MAXI, 'oob', 'options')
 ENTREE_MAX = 64 << 10
-PEM_MAX = 100_000
 TOTAL_MAX = 3 << 20                                  # le socle refuse au-delà de 4 Mio, identité comprise
 OPTIONS = {'request_log_days': 14, 'unimplemented_log': True}      # celles d'une base neuve : la première version signée lui est égale
 CTL = ['/usr/bin/python3', '-P', '-s', '-m', 'kbmc.ctl']
@@ -216,39 +215,12 @@ def enregistrer(a: dict) -> dict:
     return {'n': r.get('n')}
 
 
-def _openssl(cmd: list[str], entree: str) -> str:
-    p = m._run(['openssl', *cmd], 20, entree)
-    if p.returncode or not p.stdout:
-        raise m.Refus('certificat ou clé illisible')
-    return p.stdout
-
-
-def certificat_reprendre(a: dict) -> dict:
-    """Certificat HTTPS de l'administration importé dans l'interface ou remis par une sauvegarde : clé contrôlée, écrits par root ; service
-    relancé pour le servir."""
-    crt, cle = a.get('certificat'), a.get('cle')
-    if not all(isinstance(x, str) and 0 < len(x) <= PEM_MAX for x in (crt, cle)):
-        raise ValueError('certificat et clé PEM attendus')
-    if _openssl(['x509', '-pubkey', '-noout'], crt) != _openssl(['pkey', '-pubout'], cle):
-        raise m.Refus('la clé ne correspond pas au certificat')
-    change = m.ecrire_sur(f'{m.TLS}/key.pem', cle, 0o640, m.GID)
-    change |= m.ecrire_sur(f'{m.TLS}/cert.pem', crt, 0o644, m.GID)
-    if change:
-        m.journal('certificat HTTPS remplacé')
-        m.banniere()
-        if os.environ.get('SOCLE_APPLI_ACTIF') != '1':
-            m._run(['systemctl', 'try-restart', '--no-block', m.SERVICE], 60)
-    return {'change': change}
-
-
 def op(action: str, a: dict, confirmer):
     if action == 'listes_comparer':
         s, conforme = _comparer(_listes_de(a, 'listes'))
         return {'etat': s.etat, 'n': s.n, 'conforme': conforme}
     if action == 'listes_enregistrer':
         return enregistrer(a)
-    if action == 'certificat_reprendre':
-        return certificat_reprendre(a)
     return None
 
 

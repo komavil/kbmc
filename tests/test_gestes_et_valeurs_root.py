@@ -123,10 +123,11 @@ def test_reglages_de_la_machine_refuses_dans_le_fichier(section):
 # ------------------------------------------------------------------------------------------------ certificat et fichier de configuration
 def test_certificat_par_une_personne_et_sur_l_appliance_seulement(adm, jeton):
     cert, cle = crypto.certificat_autosigne('kbmc-pirate', None, ['kbmc-pirate'])
-    d = {'cert': cert, 'key': cle, 'reauth_password': MDP}
-    r = jeton.put('/api/v1/certificat', json=d)
-    assert r.status_code == 403 and r.json()['key'] == 'auth.humain_requis'
-    assert adm.put('/api/v1/certificat', json=d).status_code == 404 and adm.get('/api/v1/certificat').json() == {'actif': False}
+    d = {'certificat': cert, 'cle': cle, 'machine': 'kbmc', 'secret': MDP}
+    for u in ('/api/v1/immuable/certificat', '/api/v1/immuable/certificat/autosigne', '/api/v1/immuable/eteindre'):
+        r = jeton.post(u, json=d)
+        assert r.status_code == 403 and r.json()['key'] == 'auth.humain_requis', (u, r.text)
+        assert adm.post(u, json=d).status_code == 404, u
 
 
 def test_fichier_de_configuration_applique_ou_exporte_avec_preuve(adm, jeton):

@@ -45,7 +45,7 @@ def _deploiement(proprietes: dict, adresse: str | None) -> None:
 declarer(
     nom=NOM, uid=950, depot='komavil/kbmc', paquet='kbmc', var_donnees='KBMC_DATA',
     travaux=_travaux(), format=_format, ctl=_ctl,
-    actions=('listes_comparer', 'listes_enregistrer', 'certificat_reprendre'), op=_op, deploiement=_deploiement,
+    actions=('listes_comparer', 'listes_enregistrer'), op=_op, deploiement=_deploiement,
     # BMC, hyperviseurs et options vivent avec les données : gardés par une réinitialisation des réglages
     setup_plus=(
         {'cle': 'config', 'motif': r'^[A-Za-z0-9+/=\s]{1,4000000}$', 'secret': False},
