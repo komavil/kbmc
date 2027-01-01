@@ -17,7 +17,7 @@ Contenu (sous data/ dans l'archive) :
   admin-tls/    certificat et clé HTTPS de l'administration (remis par root)
   ssh/          clés d'hôte SSH de chaque BMC (empreintes inchangées pour les outils qui les ont épinglées)
   secrets/      secrets du socle : client OIDC, compte de liaison AD, serveur d'envoi des alertes (sans la clé des sessions
-                ni le code d'enrôlement, propres à la machine)
+                ni le code de premier accès, propres à la machine)
 Exclus : images du cache de médias (déjà sur le datastore, re-téléchargées au besoin : l'index reste), sauvegardes
 locales, réglages du système immuable (nom, réseau, heure : configuration signée, copiée à part).
 
@@ -418,7 +418,7 @@ class Sauvegardes:
 
     def restaurer(self, chemin: str, phrase: str, acteur: str = 'kbmc') -> dict:
         """Restauration complète ; rend l'en-tête de la sauvegarde et le nom de la sauvegarde de l'état courant."""
-        with travaux.en_cours('sauvegarde'):
+        with travaux.en_cours(travaux.RESTAURATION):
             return self._restaurer(chemin, phrase, acteur)
 
     def _restaurer(self, chemin: str, phrase: str, acteur: str) -> dict:

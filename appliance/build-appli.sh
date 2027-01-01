@@ -230,7 +230,7 @@ RESTE="$(chroot "$R" dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' | grep 
 [ -z "$RESTE" ] || { echo "paquets interdits dans l'image : $RESTE" >&2; exit 1; }
 for f in /usr/bin/login /usr/bin/sudo /etc/pam.d/login /usr/sbin/kbmc-ctl /usr/lib/kbmc/kbmc/main.py /usr/lib/kbmc/kbmc/travaux.json /usr/lib/kbmc/LICENSE \
          /usr/lib/kbmc/kbmc/_vendor/ksocle/appliance/moteur.py /usr/lib/kbmc-socle/kbmc_socle/__init__.py /usr/lib/kbmc-socle/kbmc_socle/travaux.json /usr/lib/socle-immuable/socle.py /usr/sbin/rsyslogd /usr/sbin/nft \
-         /usr/share/kbmc/novnc/core/rfb.js /usr/share/kbmc/novnc/vendor /usr/bin/nfs-cp /usr/bin/smbclient /usr/bin/sftp \
+         /usr/share/kbmc/novnc/core/rfb.js /usr/share/kbmc/novnc/vendor /usr/bin/nfs-cp /usr/bin/smbclient /usr/bin/ssh /usr/bin/sftp /usr/bin/ssh-keyscan /usr/bin/ss \
          /usr/bin/sshpass /usr/bin/ipmitool /usr/bin/ping /usr/bin/arping /usr/sbin/ip; do
   chroot "$R" test -e "$f" || { echo "image : $f absent" >&2; exit 1; }
 done

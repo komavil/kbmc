@@ -56,7 +56,7 @@ declarer(
                                   'BMC simulées : ports 443, 22 et 623 sur leurs adresses, adresses posées sur la carte, annonce ARP'),
         'AmbientCapabilities': ('CAP_NET_BIND_SERVICE CAP_NET_ADMIN CAP_NET_RAW', 'mêmes raisons, pour ip, nft et arping lancés par le service'),
         'RestrictAddressFamilies': ('AF_INET AF_INET6 AF_UNIX AF_NETLINK AF_PACKET', 'ip et nft (netlink), arping (paquets ARP)'),
-        'ExecPaths': ('/usr/bin/python3 /usr/bin/python3.13 /usr/bin/env /usr/bin/dpkg-query /usr/bin/ip /usr/sbin/ip /usr/sbin/nft /usr/bin/arping /usr/sbin/arping '
+        'ExecPaths': ('/usr/bin/python3 /usr/bin/python3.13 /usr/bin/env /usr/bin/dpkg-query /usr/bin/ip /usr/sbin/ip /usr/sbin/nft /usr/bin/arping '
                       '/usr/bin/ss /usr/bin/nfs-cp /usr/bin/smbclient /usr/bin/ssh /usr/bin/sftp /usr/bin/sshpass /usr/bin/ssh-keyscan /usr/lib /lib -/lib64',
                       'adresses et pare-feu des BMC, relevé des ports, sauvegarde de l\'application (SMB, NFS, SFTP) ; env : commandes du moteur root '
                       'sous le compte du service')})

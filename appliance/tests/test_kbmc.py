@@ -9,6 +9,7 @@ import importlib
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -199,6 +200,17 @@ def test_programmes_du_service_permis():
     # dpkg-query : sans lui la page Sécurité ne verrait pas les paquets du système
     chemins = declaration().assouplir['ExecPaths'][0].split()
     assert {'/usr/bin/dpkg-query', '/usr/sbin/nft', '/usr/bin/arping', '/usr/bin/nfs-cp', '/usr/bin/smbclient', '/usr/bin/sftp'} <= set(chemins)
+    # iputils-arping (socle) pose /usr/bin/arping ; /usr/sbin/arping vient d'un autre paquet : chemin absent sans « - », service refusé
+    assert '/usr/sbin/arping' not in chemins
+
+
+def test_programmes_du_service_presents_dans_l_image():
+    """Un chemin d'ExecPaths absent de l'image, sans « - », empêche le service de démarrer (226/NAMESPACE)."""
+    socle = set(re.search(r'^commandes: (.*)$', (RACINE / 'tests/donnees/socle-0.0.1.txt').read_text(), re.M)[1].split())
+    construction = (RACINE / 'appliance/build-appli.sh').read_text()
+    for c in declaration().assouplir['ExecPaths'][0].split():
+        if c.startswith(('/usr/bin/', '/usr/sbin/')):
+            assert c.rsplit('/', 1)[1] in socle or re.search(rf'(?<!\S){c}(?=[\s;])', construction), f'{c} : ni dans le socle ni contrôlé à la construction'
 
 
 def test_table_des_travaux_complete():

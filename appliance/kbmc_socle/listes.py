@@ -154,7 +154,7 @@ def _listes_de(a: dict, cle: str) -> dict:
 def _ctl(cmd: str, entree: dict | None = None, delai: float = 25) -> dict:
     p = m.en_compte([*CTL, cmd], delai, json.dumps(entree) if entree is not None else None, env=m.env_ctl())
     if p.returncode:
-        raise RuntimeError((p.stderr or '').strip()[-300:] or f'{cmd} : code {p.returncode}')
+        raise RuntimeError(f'{cmd} : {m.raison(p)}')
     try:
         r = json.loads((p.stdout or '').strip().split('\n')[-1])
     except ValueError:

@@ -4,5 +4,5 @@
  "demarrage": {"fr": "démarrage unique d'une VM en cours", "en": "one-time boot of a VM in progress", "duree": 1800},
  "console": {"fr": "console ouverte sur une BMC simulée", "en": "console open on a simulated BMC", "duree": 14400},
  "usage": {"fr": "BMC simulée en cours d'utilisation", "en": "simulated BMC in use", "duree": 3600},
- "sauvegarde": {"fr": "sauvegarde ou restauration en cours", "en": "backup or restore in progress", "duree": 21600}
+ "sauvegarde": {"fr": "sauvegarde en cours", "en": "backup in progress", "duree": 21600}
 }

@@ -224,7 +224,7 @@ def test_sauvegarde_annoncee_planifiee_reportee(service, app, monkeypatch):
     monkeypatch.setattr(s, '_restaurer', lambda *a: vus.append(annonces(service)) or {})
     monkeypatch.setattr(mod.ab, 'a_lancer', lambda *a: True)
     s.lancer(), s.restaurer('x', 'y'), s.tick()
-    assert vus == [['sauvegarde']] * 3 and annonces(service) == []
+    assert vus == [['sauvegarde'], ['restauration_ksocle'], ['sauvegarde']] and annonces(service) == []
     en_pause()
     assert s.tick() is None and len(vus) == 3               # pas perdue pour la journée : l'échéance reste à faire
     with pytest.raises(travaux.EnPause):

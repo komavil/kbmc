@@ -37,7 +37,7 @@ def test_proprietes_ovf_communes(tmp_path):
     assert p['kbmc.admin_totp'].get(f'{O}type') == 'boolean' and p['kbmc.admin_totp'].get(f'{O}value') == 'false'
     mdp = p['kbmc.admin_password']
     assert mdp.get(f'{O}type') == 'string' and mdp.get(f'{O}password') == 'true' and mdp.get(f'{O}value') == ''
-    assert 'MinLen' not in (mdp.get(f'{O}qualifiers') or '')          # vide admis : code d'enrôlement
+    assert 'MinLen' not in (mdp.get(f'{O}qualifiers') or '')          # vide admis : code de premier accès
     # seules valeurs préremplies : les défauts de la règle commune
     assert {k for k, e in p.items() if e.get(f'{O}value')} == {'kbmc.admin_user', 'kbmc.admin_totp', 'kbmc.language'}
     # traduction anglaise : un Msg par libellé, description et catégorie

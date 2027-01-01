@@ -218,7 +218,9 @@ VOIE = {'attente': {'couche': 'appli', 'nom': 'kbmc', 'de': '0.0.1-alpha', 'vers
         'permises': ['services', 'soft-reboot', 'kexec', 'complet'], 'occupe': ['média virtuel monté depuis moins de 4 heures'], 'bloques': [],
         'pause': False, 'reglages': {'services': True, 'soft_reboot': True, 'kexec': True}, 'a_prouver': None, 'kexec_materiel': None, 'suivi': None,
         'historique': []}
-ACTIONS = {'': 'etat', '/config': 'config_liste', '/maj': 'maj_statut', '/voie': 'voie_etat'}
+ACTIONS = {'': 'etat', '/config': 'config_liste', '/maj': 'maj_statut', '/voie': 'voie_etat', '/certificat': 'certificat_lire'}
+CRT = {'sujet': 'CN=kbmc-demo', 'emetteur': 'CN=kbmc-demo', 'autosigne': True, 'fin': '2029-03-09 08:00:00', 'noms': ['kbmc-demo', '192.0.2.20'],
+       'sha256': ':'.join(['1A', 'C9', '5E', '07'] * 8)}
 
 
 def immuable(nav, etat, langue, nom):
@@ -227,7 +229,7 @@ def immuable(nav, etat, langue, nom):
 
     def repondre(route):
         chemin = route.request.url.split('/api/v1/immuable', 1)[1].split('?')[0]
-        corps = {'': etat, '/config': VERSIONS, '/maj': {'etat': 'inactive', 'envoyes': []}, '/voie': VOIE}.get(chemin, [])
+        corps = {'': etat, '/config': VERSIONS, '/maj': {'etat': 'inactive', 'envoyes': []}, '/voie': VOIE, '/certificat': CRT}.get(chemin, [])
         if chemin in ACTIONS:
             corps = moteur.traduire({'ok': True, 'result': corps}, ACTIONS[chemin], langue)['result']
         if chemin == '/config':

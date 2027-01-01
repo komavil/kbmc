@@ -15,6 +15,7 @@ from ksocle.appliance import travaux as _commun
 
 MESSAGE = 'mise en service d\'une mise à jour en cours : réessayer dans quelques minutes'
 en_pause = _commun.en_pause
+RESTAURATION = _commun.RESTAURATION               # jamais interrompue par un redémarrage ou une extinction, même forcés
 _verrou = threading.Lock()
 _tenus: dict[str, list] = {}             # clé → [travail, fin (monotonic)] : états qui durent, prolongés ou non
 
