@@ -5,6 +5,8 @@
   </picture>
 </p>
 
+**by [Komavil](https://komavil.eu)** · [GitHub](https://github.com/komavil) · [YouTube](https://www.youtube.com/@komavil)
+
 **Make virtual machines look like physical servers**: each one gets its own simulated iDRAC, iLO or XCC. For training and for testing
 deployment tools without hardware. Alpha version.
 
