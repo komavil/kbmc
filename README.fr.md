@@ -5,6 +5,8 @@
   </picture>
 </p>
 
+**by [Komavil](https://komavil.eu)** · [GitHub](https://github.com/komavil) · [YouTube](https://www.youtube.com/@komavil)
+
 **Faire passer des machines virtuelles pour des serveurs physiques** : chacune reçoit son iDRAC, iLO ou XCC simulé. Pour se former et essayer
 des outils de déploiement sans matériel. Version alpha.
 
